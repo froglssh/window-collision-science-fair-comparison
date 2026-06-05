@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>窗殺科展報告差異比較視覺化</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #607080;
+      --line: #d8e0e7;
+      --paper: #fbfcf8;
+      --panel: #ffffff;
+      --deep: #24505a;
+      --teal: #1f8a8a;
+      --leaf: #4f8f52;
+      --gold: #c69214;
+      --rose: #b85b5b;
+      --sky: #3b79b7;
+      --shadow: 0 18px 42px rgba(31, 41, 51, .12);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.65;
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      border-bottom: 1px solid rgba(216, 224, 231, .92);
+      background: rgba(251, 252, 248, .94);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--deep);
+      white-space: nowrap;
+    }
+
+    .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      background: conic-gradient(from 20deg, var(--teal), var(--leaf), var(--gold), var(--teal));
+    }
+
+    .mark::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--paper);
+      border-radius: 50%;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    nav a {
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 14px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    nav a:hover { background: #e9f3ef; color: var(--deep); }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+      min-height: 88vh;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(115deg, rgba(251, 252, 248, .98) 0%, rgba(251, 252, 248, .93) 54%, rgba(251, 252, 248, .72) 100%),
+        url("全國科展/校園鳥類窗殺防治.png") center right / cover no-repeat;
+    }
+
+    .hero-copy {
+      align-self: center;
+      max-width: 900px;
+      padding: 72px 7vw 46px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 2px;
+      background: var(--teal);
+    }
+
+    h1 {
+      margin: 12px 0 16px;
+      max-width: 820px;
+      color: #17333a;
+      font-size: clamp(34px, 5.6vw, 68px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 780px;
+      margin: 0;
+      color: #405161;
+      font-size: clamp(17px, 2vw, 21px);
+    }
+
+    .hero-panel {
+      align-self: end;
+      margin: 24px 6vw 48px 0;
+      padding: 22px;
+      background: rgba(255, 255, 255, .9);
+      border: 1px solid rgba(216, 224, 231, .9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .verdict {
+      margin: 0 0 14px;
+      color: var(--deep);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .score {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdfb;
+    }
+
+    .score b {
+      display: block;
+      color: var(--deep);
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .score span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main { padding: 0 0 52px; }
+    section {
+      padding: 54px 7vw;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #17333a;
+      font-size: clamp(26px, 3.4vw, 42px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      max-width: 560px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card, .comment-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(31, 41, 51, .06);
+    }
+
+    .metric-card .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric-card .value {
+      margin: 7px 0 3px;
+      color: var(--deep);
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .metric-card .delta {
+      color: var(--leaf);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .doc {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .doc h3 {
+      margin: 0 0 10px;
+      font-size: 23px;
+      color: var(--deep);
+    }
+
+    .doc .meta {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef6f2;
+      color: var(--deep);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .compare-table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(31, 41, 51, .06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 15px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 49px;
+      z-index: 3;
+      background: #eff5f3;
+      color: #17333a;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { font-weight: 900; color: var(--deep); }
+    .tag {
+      display: inline-block;
+      margin-bottom: 7px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tag.high { background: var(--leaf); }
+    .tag.mid { background: var(--gold); }
+    .tag.low { background: var(--sky); }
+    .tag.risk { background: var(--rose); }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 1fr) minmax(360px, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .viz-panel {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(31, 41, 51, .06);
+    }
+
+    .viz-panel h3 {
+      margin: 0 0 12px;
+      color: var(--deep);
+      font-size: 22px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 126px 1fr 52px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: #e8eef2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+    }
+
+    .scatter {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(#edf3f5 1px, transparent 1px),
+        linear-gradient(90deg, #edf3f5 1px, transparent 1px);
+      background-size: 58px 44px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .legend .after::before { background: var(--gold); }
+    .rubric {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .comment-card h3 {
+      margin: 0 0 10px;
+      color: var(--deep);
+      font-size: 21px;
+    }
+
+    .comment-card p { margin: 0; color: #3c4c5a; }
+    .comment-card strong { color: #17333a; }
+
+    .grade {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grade-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 52px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .grade-row b { color: var(--deep); }
+    .quote {
+      padding: 20px 24px;
+      border-left: 5px solid var(--teal);
+      background: #eef6f2;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: #304452;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 28px 7vw 42px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .topbar { align-items: start; flex-direction: column; }
+      nav { width: 100%; }
+      header { grid-template-columns: 1fr; min-height: auto; }
+      .hero-panel { margin: 0 7vw 44px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline, .viz-grid, .rubric { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar { padding: 10px 16px; }
+      section { padding: 42px 18px; }
+      .hero-copy { padding: 52px 18px 28px; }
+      .hero-panel { margin: 0 18px 34px; }
+      .cards { grid-template-columns: 1fr; }
+      .score-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 96px 1fr 42px; }
+      .grade-row { grid-template-columns: 86px 1fr 44px; }
+      table { min-width: 860px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>窗殺科展報告差異比較</div>
+    <nav aria-label="頁面導覽">
+      <a href="#overview">總覽</a>
+      <a href="#structure">版本脈絡</a>
+      <a href="#comparison">差異表</a>
+      <a href="#vhi">VHI 視覺化</a>
+      <a href="#review">評鑑評論</a>
+      <a href="#summary">重點摘要</a>
+    </nav>
+  </div>
+
+  <header>
+    <div class="hero-copy">
+      <div class="eyebrow">北市科展版 vs 全國科展修訂版</div>
+      <h1>從環境調查報告，升級為可預測的鳥類窗殺風險模型</h1>
+      <p class="subtitle">本頁比較《都會區校園鳥類窗殺環境調查與防治研究＿作品說明書》與《窗殺科展報告_0601(revised)》兩份 31 頁 PDF，整理全國科展版增加、刪修與優化之處，並依科展評審角度提出評論。</p>
+    </div>
+    <aside class="hero-panel" aria-label="核心判讀">
+      <p class="verdict">核心判讀：全國版不是單純潤稿，而是研究定位重建。</p>
+      <div class="score-grid">
+        <div class="score"><b>+4,380</b><span>抽取文字量增加，內容密度提升</span></div>
+        <div class="score"><b>4 變項</b><span>VHI 新增天空視野率 S</span></div>
+        <div class="score"><b>9 樣區</b><span>表格樣區與防治狀態更完整</span></div>
+        <div class="score"><b>新增討論</b><span>模型限制與未來驗證更明確</span></div>
+      </div>
+    </aside>
+  </header>
+
+  <main>
+    <section id="overview">
+      <div class="section-head">
+        <h2>全國版主要升級</h2>
+        <p class="section-note">比較結果顯示，全國科展版的強化集中在「研究問題精準化、VHI 模型科學化、資料視覺化、防治驗證化」四個面向。</p>
+      </div>
+      <div class="cards">
+        <article class="metric-card">
+          <div class="label">研究定位</div>
+          <div class="value">模型化</div>
+          <div class="delta">由調查防治轉為量化預測</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">VHI 公式</div>
+          <div class="value">A×(G+S)×Rf</div>
+          <div class="delta">補入天空視野率與反射條件分級</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">結果呈現</div>
+          <div class="value">相關圖</div>
+          <div class="delta">新增 VHI 與窗殺數關係解釋</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">科展答辯</div>
+          <div class="value">更有利</div>
+          <div class="delta">可說明變因、公式、限制與應用</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="structure">
+      <div class="section-head">
+        <h2>兩版作品脈絡</h2>
+        <p class="section-note">北市版已有完整研究骨架；全國版則將作品名稱、摘要、研究目的與結果章節全部重新對焦到 VHI 模型。</p>
+      </div>
+      <div class="timeline">
+        <article class="doc">
+          <h3>北市科展版</h3>
+          <p class="meta">檔案：北市科展/都會區校園鳥類窗殺環境調查與防治研究＿作品說明書.pdf；31 頁；建立時間 2026-03-11。</p>
+          <p>主題以「都會區校園鳥類窗殺環境調查與防治研究」為核心，VHI 稱為 Visual Homing Index，公式為 <strong>A 玻璃面積 × G 綠覆率 × R 反射係數</strong>。報告已具備訪談、救傷資料、樣區調查、防治設施檢討與結論，但模型仍偏向初步風險估算。</p>
+          <div class="pill-row">
+            <span class="pill">3 變項 VHI</span>
+            <span class="pill">8 個樣區</span>
+            <span class="pill">結果與討論合併</span>
+            <span class="pill">未來展望較簡短</span>
+          </div>
+        </article>
+        <article class="doc">
+          <h3>全國科展版</h3>
+          <p class="meta">檔案：全國科展/窗殺科展報告_0601(revised).pdf；31 頁；建立時間 2026-06-03。</p>
+          <p>主題改為「窗影危機」並明確標示 <strong>VHI Visual Hazard Index 量化模型研究</strong>。公式更新為 <strong>A 玻璃面積 × (G 綠覆率 + S 天空視野率) × Rf 反射條件因子</strong>，並新增天空視野率量測、玻璃材質反射分級、VHI 與窗殺數相關性分析及討論章。</p>
+          <div class="pill-row">
+            <span class="pill">4 變項 VHI</span>
+            <span class="pill">9 個樣區</span>
+            <span class="pill">新增相關性圖</span>
+            <span class="pill">新增模型限制</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <div class="section-head">
+        <h2>各項目差異比較表</h2>
+        <p class="section-note">表格以「北市版內容」「全國版增加或優化」「評鑑評論」三欄對照，方便直接用於指導、簡報或口頭報告準備。</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>北市科展版</th>
+              <th>全國科展版增加或優化</th>
+              <th>評鑑與評論</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>作品名稱與研究定位</td>
+              <td>「咚」窗事發，重點是都會區校園窗殺環境調查與防治。</td>
+              <td><span class="tag high">明顯優化</span>改為「窗影危機」，並直接把 VHI 量化模型放入題名。</td>
+              <td>全國版更能讓評審一眼看見創新核心；題名從現象描述轉為模型研究，學術辨識度提升。</td>
+            </tr>
+            <tr>
+              <td>摘要</td>
+              <td>說明鏡像反射、透明穿透假象、20 公尺植栽密度與防治方式。</td>
+              <td><span class="tag high">明顯優化</span>新增「VHI 可有效預測及量化」結論，並把 VHI 變項改為玻璃面積、綠覆率、天空視野率、反射係數。</td>
+              <td>摘要更像正式科展摘要，能在短時間內交代目的、方法、結果與貢獻。</td>
+            </tr>
+            <tr>
+              <td>研究目的</td>
+              <td>蒐集資料、實地調查、分析防治缺失。</td>
+              <td><span class="tag high">明顯優化</span>重組為三大目標：建立校園風險區域、建立 VHI 模型、調查與驗證防治設施。</td>
+              <td>全國版研究目的更具操作性，且與後文方法、結果標題一致，降低章節鬆散感。</td>
+            </tr>
+            <tr>
+              <td>文獻回顧</td>
+              <td>已有 Martin、Klem、Hager、甘佳昀、謝季恆等理論與在地研究。</td>
+              <td><span class="tag high">明顯優化</span>新增窗戶面積、周遭植被、天空視野三類環境因子；補入 SVF 與 Hämmerle 等天空視野率量化文獻。</td>
+              <td>全國版讓「天空視野率」不只是臨時新增變項，而有文獻支撐，提升模型正當性。</td>
+            </tr>
+            <tr>
+              <td>VHI 名稱與概念</td>
+              <td>Visual Homing Index，偏向視覺導引或歸巢概念。</td>
+              <td><span class="tag high">明顯優化</span>改為 Visual Hazard Index，語意更貼近「危害指數」。</td>
+              <td>Hazard 比 Homing 更適合作為風險量化模型名稱，答辯時也較不易被追問「歸巢」意義。</td>
+            </tr>
+            <tr>
+              <td>VHI 公式</td>
+              <td>VHI = A × G × R，只能處理玻璃面積、綠覆率與反射係數。</td>
+              <td><span class="tag high">核心升級</span>VHI = A × [G + S] × Rf，加入天空視野率 S 與反射條件因子 Rf。</td>
+              <td>這是全國版最重要增補。模型可解釋「綠覆率低但天空反射強」的風險，科學完整度大幅提升。</td>
+            </tr>
+            <tr>
+              <td>量測方法</td>
+              <td>主要使用國土測繪圖資、Google 地圖與 GoPro 模擬鳥類視角。</td>
+              <td><span class="tag high">明顯優化</span>新增魚眼鏡頭、同心圓扇形網格、天空格數計算，並說明不同人重複計算取平均。</td>
+              <td>全國版較能回應評審對「如何量化」的追問；但仍建議補上網格範例圖的判讀規則與誤差來源。</td>
+            </tr>
+            <tr>
+              <td>樣區與調查次數</td>
+              <td>某大學 6 樣區，長期調查至少 16 次；另含本校與某國中案例。</td>
+              <td><span class="tag mid">中度優化</span>明確寫出 2025 年 8 月至 2026 年 5 月，至少 18 次含探勘；VHI 統整為 9 個樣區。</td>
+              <td>調查範圍更完整，但仍建議把每次調查日期、天氣、時段做成附錄，以強化可重複性。</td>
+            </tr>
+            <tr>
+              <td>結果章節</td>
+              <td>「結果與討論」合併，表 7 為 A、G、R、VHI 與窗殺紀錄。</td>
+              <td><span class="tag high">明顯優化</span>拆出「結果」與「討論」，表 4 新增 S、Rf、防治前後 VHI 與樣區狀態。</td>
+              <td>全國版更像正式研究報告，結果呈現資料，討論解釋意義，章法更符合科展評審期待。</td>
+            </tr>
+            <tr>
+              <td>數據視覺化</td>
+              <td>有比例圖與環境表格，但 VHI 與窗殺數關係較少被視覺化強調。</td>
+              <td><span class="tag high">新增</span>新增「VHI 視覺危害指數與窗殺數之相關性分析圖」，並將樣區分成高風險、低風險、改善後零窗殺。</td>
+              <td>這能讓評審快速看見模型預測力；但報告文字稱趨勢線「負斜率」與高 VHI 高窗殺的敘述不一致，應修正為正相關或重新說明圖軸方向。</td>
+            </tr>
+            <tr>
+              <td>防治驗證</td>
+              <td>指出單張猛禽貼紙、稀疏窗貼無效，高密度窗貼與遮陽有效。</td>
+              <td><span class="tag high">明顯優化</span>新增 115 年 3 月防治後已無窗殺，並把仁棟、愛棟、活動中心防治後 VHI 壓低至接近 0。</td>
+              <td>全國版把防治從建議推進到驗證，應用價值提高。建議補上防治後觀察期間長度，避免被質疑時間太短。</td>
+            </tr>
+            <tr>
+              <td>討論與限制</td>
+              <td>未來展望較簡短，主要建議友善校園提案。</td>
+              <td><span class="tag high">新增</span>新增討論章，指出樹距 D 尚未納入、樣本需擴大、VHI 只適用鏡像反射而非透明穿透假象。</td>
+              <td>這是全國版成熟度提升的關鍵。能主動承認模型邊界，反而更能增加可信度。</td>
+            </tr>
+            <tr>
+              <td>參考文獻</td>
+              <td>12 筆左右，含台灣野鳥學會、Klem、Martin、Hager 等。</td>
+              <td><span class="tag mid">中度優化</span>新增台灣猛禽研究會、窩窩、Hämmerle 等天空視野率相關資料，文獻和新增變項更連動。</td>
+              <td>全國版引用更完整；仍建議統一民國與西元日期格式，並檢查「民 115 年」未來日期是否合理。</td>
+            </tr>
+            <tr>
+              <td>文字與版面</td>
+              <td>資訊完整，但部分圖表編號重複或表圖混用，章節敘述有些口語。</td>
+              <td><span class="tag mid">中度優化</span>整體更聚焦，但仍可見圖號順序跳動、表格文字擁擠、部分敘述如「窗殺預言公式」偏口語。</td>
+              <td>全國版已達競賽版雛形，但最後送件前應做一次圖表編號、術語、單位、日期、文獻格式的總校對。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="vhi">
+      <div class="section-head">
+        <h2>VHI 數據視覺化</h2>
+        <p class="section-note">以下使用全國版表 4 的 VHI 與窗殺數資料重畫重點圖。高 VHI 樣區對應高窗殺數，是全國版最有說服力的證據。</p>
+      </div>
+      <div class="viz-grid">
+        <article class="viz-panel">
+          <h3>全國版 VHI 風險排序</h3>
+          <div class="bar-row"><b>社科院圖書館</b><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span>138.12</span></div>
+          <div class="bar-row"><b>凝態物理</b><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span>90.46</span></div>
+          <div class="bar-row"><b>土木工程館</b><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span>38.38</span></div>
+          <div class="bar-row"><b>新月台</b><div class="bar-track"><div class="bar-fill" style="width:4%"></div></div><span>4.90</span></div>
+          <div class="bar-row"><b>思亮館</b><div class="bar-track"><div class="bar-fill" style="width:3%"></div></div><span>4.70</span></div>
+          <div class="bar-row"><b>活動中心</b><div class="bar-track"><div class="bar-fill" style="width:3%"></div></div><span>4.36</span></div>
+          <div class="bar-row"><b>仁棟</b><div class="bar-track"><div class="bar-fill" style="width:3%"></div></div><span>4.11</span></div>
+          <div class="bar-row"><b>愛棟</b><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span>3.19</span></div>
+          <div class="bar-row"><b>保健中心</b><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div><span>1.92</span></div>
+        </article>
+        <article class="viz-panel">
+          <h3>VHI 與窗殺數關係</h3>
+          <svg class="scatter" viewBox="0 0 640 420" role="img" aria-label="VHI 與窗殺數散布圖">
+            <line x1="62" y1="360" x2="590" y2="360" stroke="#556575" stroke-width="2"></line>
+            <line x1="62" y1="44" x2="62" y2="360" stroke="#556575" stroke-width="2"></line>
+            <text x="310" y="404" text-anchor="middle" fill="#607080" font-size="15">VHI 視覺危害指數</text>
+            <text x="18" y="202" text-anchor="middle" fill="#607080" font-size="15" transform="rotate(-90 18 202)">窗殺數</text>
+            <line x1="68" y1="337" x2="548" y2="71" stroke="#24505a" stroke-width="3" stroke-dasharray="8 8"></line>
+            <g fill="#1f8a8a" stroke="#ffffff" stroke-width="2">
+              <circle cx="548" cy="64" r="10"><title>社科院圖書館 VHI 138.12 / 窗殺 101</title></circle>
+              <circle cx="408" cy="91" r="10"><title>凝態物理 VHI 90.46 / 窗殺 92</title></circle>
+              <circle cx="208" cy="73" r="10"><title>土木工程館 VHI 38.38 / 窗殺 98</title></circle>
+              <circle cx="80" cy="354" r="8"><title>保健中心 VHI 1.92 / 窗殺 2</title></circle>
+              <circle cx="92" cy="360" r="8"><title>新月台 VHI 4.90 / 窗殺 0</title></circle>
+              <circle cx="91" cy="360" r="8"><title>思亮館 VHI 4.70 / 窗殺 0</title></circle>
+              <circle cx="89" cy="360" r="8"><title>仁棟 VHI 4.11 / 窗殺 0</title></circle>
+              <circle cx="86" cy="360" r="8"><title>愛棟 VHI 3.19 / 窗殺 0</title></circle>
+            </g>
+            <g fill="#c69214" stroke="#ffffff" stroke-width="2">
+              <circle cx="82" cy="360" r="8"><title>活動中心改善後 VHI 約 0.87 / 窗殺 0</title></circle>
+              <circle cx="78" cy="360" r="8"><title>思亮館改善後 VHI 約 0.94 / 窗殺 0</title></circle>
+            </g>
+            <text x="552" y="49" fill="#17333a" font-size="13">社科院</text>
+            <text x="410" y="80" fill="#17333a" font-size="13">凝態</text>
+            <text x="212" y="63" fill="#17333a" font-size="13">土木</text>
+            <text x="94" y="333" fill="#17333a" font-size="13">低 VHI / 0-2 隻</text>
+          </svg>
+          <div class="legend"><span>原始或現況樣區</span><span class="after">防治後低風險樣區</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="review">
+      <div class="section-head">
+        <h2>科展評鑑與評論</h2>
+        <p class="section-note">依科展常見評審面向，評估全國版相對北市版的競爭力與仍需修補之處。</p>
+      </div>
+      <div class="rubric">
+        <article class="comment-card">
+          <h3>整體評價</h3>
+          <p>全國版已從「校園窗殺案例整理」推進為「可操作的環境風險模型」。最有價值的改進，是把 <strong>天空視野率 S</strong> 納入 VHI，使模型能解釋透明開闊感與天空反射造成的風險；其次是把防治後 VHI 降低與零窗殺連結，讓作品具備預測、診斷與改善三段式應用。</p>
+        </article>
+        <article class="comment-card">
+          <h3>分項評分推估</h3>
+          <div class="grade">
+            <div class="grade-row"><b>創意貢獻</b><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span>90</span></div>
+            <div class="grade-row"><b>方法嚴謹</b><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span>82</span></div>
+            <div class="grade-row"><b>數據分析</b><div class="bar-track"><div class="bar-fill" style="width:84%"></div></div><span>84</span></div>
+            <div class="grade-row"><b>文字組織</b><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span>78</span></div>
+          </div>
+        </article>
+        <article class="comment-card">
+          <h3>最值得肯定</h3>
+          <p><strong>VHI 模型的進化</strong>最能打動評審：由 3 變項提升到 4 變項，並搭配 Google 地圖、魚眼鏡頭、同心圓網格、GoPro 鳥類視角等方法，顯示學生不是只整理資料，而是嘗試把觀察轉為可量測的指標。</p>
+        </article>
+        <article class="comment-card">
+          <h3>送件前風險</h3>
+          <p>仍需修正幾個細節：VHI 圖的趨勢線文字不應寫成「負斜率」；Visual Hazard Index 與後文偶見 Visual Homing Index 需統一；圖號跳號與重複要校對；防治後零窗殺須補明觀察期間，否則評審會追問樣本是否足夠。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="summary">
+      <div class="section-head">
+        <h2>關鍵重點摘要</h2>
+      </div>
+      <div class="quote">全國科展版相對北市版的最大進步，是把作品的「可看性」升級成「可辯護性」。北市版已完成窗殺現象、環境調查與防治案例的基本架構，但全國版進一步把研究核心鎖定在 VHI 視覺危害指數，新增天空視野率、反射條件分級、樣區風險排序與 VHI 對窗殺數的關係圖，讓研究從描述「哪裡發生窗殺」進一步回答「為什麼這裡危險、如何量化、如何預先改善」。以科展評審角度來看，這會明顯提升創意及貢獻、內容及專業知識兩個面向；但最後仍需校正圖表編號、術語一致性、日期格式與趨勢線敘述，並補強防治後觀察期間與誤差來源，才能把全國版從「很有潛力」推到「更像成熟研究」。</div>
+    </section>
+  </main>
+
+  <footer>
+    資料來源：本工作區兩份 PDF 文字抽取與人工比對。北市版：2026-03-11 建立，31 頁；全國版：2026-06-03 建立，31 頁。
+  </footer>
+</body>
+</html>
